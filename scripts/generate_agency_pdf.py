@@ -53,6 +53,16 @@ COLORS = {
 
 # ── Utility Functions ───────────────────────────────────────────────────────
 
+
+def compute_agency_score(data):
+    """Compute weighted composite score from team scores when present."""
+    teams = data.get("teams", {})
+    weights = {"marketing": 25, "reputation": 20, "geo": 20, "legal": 15, "sales": 20}
+    if teams:
+        total = sum(teams.get(k, {}).get("score", 0) * w / 100.0 for k, w in weights.items())
+        return round(total + 1e-9, 1)
+    return float(data.get("agency_score", 0))
+
 def score_color(score):
     """Return color based on score range."""
     if score >= 70:
@@ -273,7 +283,7 @@ def build_cover_page(data, styles):
     elements.append(Spacer(1, 0.4 * inch))
 
     # Overall score gauge
-    overall = data.get("agency_score", 0)
+    overall = compute_agency_score(data)
     gauge = draw_score_gauge(overall, size=130)
     elements.append(gauge)
     elements.append(Spacer(1, 0.2 * inch))
@@ -328,7 +338,7 @@ def build_score_dashboard(data, styles):
     elements.append(Spacer(1, 0.3 * inch))
 
     # Composite score calculation display
-    overall = data.get("agency_score", 0)
+    overall = compute_agency_score(data)
     elements.append(Paragraph(
         f"<b>Composite Agency Score: {int(overall)} / 100</b> "
         f"(Grade: {get_grade(overall)})",
@@ -679,7 +689,7 @@ def get_demo_data():
         "company_name": "Apex Home Services",
         "url": "https://apexhomeservices.com",
         "date": datetime.now().strftime("%B %d, %Y"),
-        "agency_score": 47,
+        "agency_score": 49.1,
         "executive_summary": (
             "Apex Home Services shows significant gaps across multiple dimensions. "
             "Marketing fundamentals are partially in place but conversion optimization is weak. "
